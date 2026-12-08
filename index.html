@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMZY CARD VAULT — Gift Card Trading & Digital Storefront</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('sell')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold tracking-tight text-base sm:text-lg text-white">EMZY CARD VAULT</span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Instant Rates</span>
+        </div>
+      </div>
+
+      <!-- Nav Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+        <button id="nav-sell" onclick="switchTab('sell')" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-emerald-500 text-slate-950 shadow">
+          Trade / Sell Card
+        </button>
+        <button id="nav-buy" onclick="switchTab('buy')" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white">
+          Buy Gift Cards
+        </button>
+        <button id="nav-wallet" onclick="switchTab('wallet')" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white">
+          Wallet & History
+        </button>
+        <button id="nav-admin" onclick="switchTab('admin')" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+          Admin Panel
+          <span id="admin-badge" class="hidden px-1.5 py-0.2 text-xs font-bold rounded-full bg-amber-500 text-slate-950">0</span>
+        </button>
+      </nav>
+
+      <!-- Wallet Pill -->
+      <div class="flex items-center gap-2">
+        <div onclick="switchTab('wallet')" class="cursor-pointer bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 rounded-xl flex items-center gap-2 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs text-slate-400 hidden sm:inline">Balance:</span>
+          <span id="header-balance" class="text-sm font-bold text-white">₦0</span>
+        </div>
+        <button onclick="addDemoFunds()" title="Add ₦50,000 Demo Funds" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition">
+          + Demo Funds
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden grid grid-cols-4 border-t border-slate-800 bg-slate-900 text-xs">
+      <button id="mnav-sell" onclick="switchTab('sell')" class="mnav-btn py-2.5 font-semibold text-emerald-400 border-b-2 border-emerald-400">Trade</button>
+      <button id="mnav-buy" onclick="switchTab('buy')" class="mnav-btn py-2.5 font-medium text-slate-400">Buy Cards</button>
+      <button id="mnav-wallet" onclick="switchTab('wallet')" class="mnav-btn py-2.5 font-medium text-slate-400">Wallet</button>
+      <button id="mnav-admin" onclick="switchTab('admin')" class="mnav-btn py-2.5 font-medium text-slate-400 flex items-center justify-center gap-1">
+        Admin <span id="madmin-badge" class="hidden px-1.5 text-[10px] font-bold rounded-full bg-amber-500 text-slate-950">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 fade-in">
+    <span id="toast-icon" class="text-emerald-400 text-lg">✓</span>
+    <p id="toast-msg" class="text-sm font-medium"></p>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: SELL / TRADE GIFT CARDS ==================== -->
+    <section id="tab-sell" class="tab-section fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Trade Gift Cards for Instant Cash</h1>
+          <p class="text-slate-400 text-sm mt-1">Welcome to <strong class="text-slate-200">EMZY CARD VAULT</strong> — calculate live Naira payouts, submit card details securely, and withdraw straight to your bank.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl">
+          <span class="text-emerald-400 font-semibold">● Escrow Protected</span>
+          <span>•</span>
+          <span>Avg. Verification: 3–5 mins</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Trade Form & Live Rate Calculator -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">1</span>
+            Live Rate Calculator & Trade Submission
+          </h2>
+
+          <form id="sell-form" onsubmit="submitTrade(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Gift Card Brand</label>
+                <select id="sell-brand" onchange="calculateSellRate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Country / Currency</label>
+                <select id="sell-currency" onchange="calculateSellRate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                  <option value="USD">USA ($ USD)</option>
+                  <option value="GBP">UK (£ GBP)</option>
+                  <option value="EUR">Europe (€ EUR)</option>
+                  <option value="CAD">Canada (C$ CAD)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Card Format</label>
+                <select id="sell-type" onchange="calculateSellRate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                  <option value="physical">Physical Card (Photo Upload)</option>
+                  <option value="ecode">E-Code / Digital Receipt</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Card Face Value</label>
+                <div class="relative">
+                  <span id="currency-symbol" class="absolute left-3.5 top-2.5 text-slate-400 text-sm font-semibold">$</span>
+                  <input id="sell-amount" type="number" min="10" max="5000" value="100" oninput="calculateSellRate()" required class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-emerald-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Payout Display Box -->
+            <div class="bg-gradient-to-r from-emerald-950/60 to-slate-950 border border-emerald-500/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-xs text-emerald-400 font-medium uppercase tracking-wider">Estimated Naira Payout</p>
+                <p id="sell-payout-display" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">₦142,000</p>
+              </div>
+              <div class="sm:text-right">
+                <span class="inline-block text-xs bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-300">
+                  Rate: <strong id="sell-unit-rate" class="text-emerald-400">₦1,420 / $1</strong>
+                </span>
+                <p class="text-[11px] text-slate-400 mt-1">Zero hidden fees</p>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Gift Card Code / PIN (Optional if uploading clear photo)</label>
+              <input id="sell-code" type="text" placeholder="e.g., X9K2-P8LM-44QR-9012" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Upload Card Image / Receipt Proof</label>
+              <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-xl cursor-pointer bg-slate-950/60 transition">
+                <div id="upload-placeholder" class="flex flex-col items-center justify-center pt-2 pb-3 text-center px-4">
+                  <svg class="w-6 h-6 text-slate-400 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                  </svg>
+                  <p class="text-xs text-slate-300"><span class="text-emerald-400 font-semibold">Click to attach image</span> (JPG, PNG, WEBP)</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Ensure all 4 corners and code digits are clearly visible</p>
+                </div>
+                <img id="upload-preview" class="hidden h-24 object-contain rounded-lg" alt="Card preview" />
+                <input id="sell-file" type="file" accept="image/*" onchange="previewCardImage(event)" class="hidden" />
+              </label>
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+              Submit Trade for Verification
+            </button>
+          </form>
+        </div>
+
+        <!-- Live Rates Board & How It Works -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold text-white">Today's Top USD Buy Rates</h3>
+              <span class="text-[11px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">Live</span>
+            </div>
+            <div id="live-rates-list" class="divide-y divide-slate-800/80 text-sm">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-3">
+            <h3 class="text-base font-semibold text-white">How EMZY CARD VAULT Escrow Works</h3>
+            <div class="flex items-start gap-3 text-xs text-slate-300">
+              <span class="w-5 h-5 rounded-full bg-slate-800 text-emerald-400 font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p><strong class="text-white">Lock Rate:</strong> Submit your card details to lock in the current Naira exchange rate immediately.</p>
+            </div>
+            <div class="flex items-start gap-3 text-xs text-slate-300">
+              <span class="w-5 h-5 rounded-full bg-slate-800 text-emerald-400 font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p><strong class="text-white">Admin Verification:</strong> Our team verifies the card code in the Admin Panel (try approving your own trade in the Admin tab!).</p>
+            </div>
+            <div class="flex items-start gap-3 text-xs text-slate-300">
+              <span class="w-5 h-5 rounded-full bg-slate-800 text-emerald-400 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <p><strong class="text-white">Instant Settlement:</strong> Approved payouts credit your EMZY CARD VAULT wallet for instant bank transfer or buying new cards.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BUY GIFT CARDS STOREFRONT ==================== -->
+    <section id="tab-buy" class="tab-section hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Buy Digital Gift Cards Instantly</h1>
+          <p class="text-slate-400 text-sm mt-1">Purchase verified US & Global gift cards using your EMZY CARD VAULT balance. Codes deliver immediately.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="store-search" type="text" oninput="renderStorefront()" placeholder="Search Apple, Steam, Amazon..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 w-full sm:w-64" />
+        </div>
+      </div>
+
+      <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WALLET & TRANSACTION HISTORY ==================== -->
+    <section id="tab-wallet" class="tab-section hidden fade-in space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-gradient-to-br from-emerald-900/40 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6">
+          <p class="text-xs font-medium text-emerald-400 uppercase tracking-wider">Available NGN Balance</p>
+          <p id="wallet-available" class="text-3xl font-extrabold text-white mt-2">₦0</p>
+          <p class="text-xs text-slate-400 mt-2">Ready for instant bank withdrawal or card purchase</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <p class="text-xs font-medium text-amber-400 uppercase tracking-wider">Pending Escrow Balance</p>
+          <p id="wallet-pending" class="text-3xl font-extrabold text-white mt-2">₦0</p>
+          <p class="text-xs text-slate-400 mt-2">Awaiting admin verification on submitted cards</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Quick Actions</p>
+            <p class="text-sm text-slate-300 mt-1">Withdraw earnings directly to any Nigerian bank account.</p>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button onclick="openWithdrawModal()" class="flex-1 py-2.5 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition cursor-pointer">
+              Withdraw to Bank
+            </button>
+            <button onclick="addDemoFunds()" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-xs border border-slate-700 transition cursor-pointer">
+              +₦50k Demo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+          <h2 class="text-base font-semibold text-white">Transaction & Purchased Codes Ledger</h2>
+          <span class="text-xs text-slate-400">Click "Reveal Code" on bought cards</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950/60 text-slate-400 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3.5">Date & ID</th>
+                <th class="px-5 py-3.5">Type</th>
+                <th class="px-5 py-3.5">Details / Code</th>
+                <th class="px-5 py-3.5">Amount (NGN)</th>
+                <th class="px-5 py-3.5">Status</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body" class="divide-y divide-slate-800/80">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ADMIN VERIFICATION & RATES PANEL ==================== -->
+    <section id="tab-admin" class="tab-section hidden fade-in space-y-6">
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-xl">🛡️</span>
+          <div>
+            <h2 class="text-sm font-bold text-amber-300">EMZY CARD VAULT — Merchant Admin Console</h2>
+            <p class="text-xs text-slate-300">Verify incoming customer gift cards, release escrow payouts, and update live USD exchange rates.</p>
+          </div>
+        </div>
+        <button onclick="resetDemoData()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 self-start sm:self-auto cursor-pointer">
+          Reset Demo Data
+        </button>
+      </div>
+
+      <!-- Pending Trades Queue -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+          <h3 class="text-base font-semibold text-white">Trade Verification Queue</h3>
+          <span id="queue-count-label" class="text-xs text-slate-400">0 pending trades</span>
+        </div>
+        <div id="admin-trades-list" class="divide-y divide-slate-800">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Live Rate Manager -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+        <h3 class="text-base font-semibold text-white mb-1">Live Exchange Rate Controller (NGN per $1 USD)</h3>
+        <p class="text-xs text-slate-400 mb-4">Adjusting a rate here immediately updates the customer calculator and storefront prices.</p>
+        <div id="admin-rates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bank Withdrawal Modal -->
+  <div id="withdraw-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Withdraw Funds to Bank</h3>
+        <button onclick="closeWithdrawModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="processWithdrawal(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Select Bank</label>
+          <select id="withdraw-bank" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+            <option>GTBank (Guaranty Trust Bank)</option>
+            <option>Access Bank</option>
+            <option>Zenith Bank</option>
+            <option>UBA (United Bank for Africa)</option>
+            <option>Kuda Microfinance Bank</option>
+            <option>OPay / PalmPay</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">10-Digit Account Number</label>
+          <input id="withdraw-acct" type="text" maxlength="10" pattern="\d{10}" placeholder="0123456789" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Amount to Withdraw (NGN)</label>
+          <input id="withdraw-amount" type="number" min="1000" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold" />
+        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-sm transition cursor-pointer">
+          Confirm Instant Transfer
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-900 py-5 text-center text-xs text-slate-500">
+    EMZY CARD VAULT • Interactive Gift Card Trading & Digital Storefront Prototype
+  </footer>
+
+  <script>
+    // ==================== STATE & DEFAULT DATA ====================
+    const STORAGE_KEY = 'emzy_card_vault_state_v1';
+
+    const DEFAULT_RATES = [
+      { id: 'apple', name: 'Apple / iTunes', icon: '', buyRate: 1450, sellMarkup: 1560, color: 'from-slate-700 to-slate-800', denoms: [25, 50, 100] },
+      { id: 'steam', name: 'Steam Wallet', icon: '🎮', buyRate: 1480, sellMarkup: 1580, color: 'from-blue-900 to-slate-800', denoms: [20, 50, 100] },
+      { id: 'amazon', name: 'Amazon US', icon: '📦', buyRate: 1390, sellMarkup: 1520, color: 'from-amber-900/70 to-slate-800', denoms: [25, 50, 100] },
+      { id: 'razer', name: 'Razer Gold', icon: '🐍', buyRate: 1470, sellMarkup: 1570, color: 'from-emerald-900/70 to-slate-800', denoms: [25, 50, 100] },
+      { id: 'visa', name: 'Vanilla Visa', icon: '💳', buyRate: 1340, sellMarkup: 1490, color: 'from-indigo-900/70 to-slate-800', denoms: [50, 100, 200] },
+      { id: 'sephora', name: 'Sephora', icon: '💄', buyRate: 1380, sellMarkup: 1510, color: 'from-rose-900/70 to-slate-800', denoms: [25, 50, 100] }
+    ];
+
+    const CURRENCY_MULTIPLIER = {
+      USD: { symbol: '$', factor: 1.0 },
+      GBP: { symbol: '£', factor: 1.24 },
+      EUR: { symbol: '€', factor: 1.06 },
+      CAD: { symbol: 'C$', factor: 0.71 }
+    };
+
+    let state = loadState();
+    let uploadedImageBase64 = null;
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      return {
+        balance: 25000,
+        rates: JSON.parse(JSON.stringify(DEFAULT_RATES)),
+        trades: [
+          {
+            id: 'TRD-8492',
+            brandId: 'steam',
+            brandName: 'Steam Wallet',
+            currency: 'USD',
+            type: 'ecode',
+            faceValue: 50,
+            payoutNgn: 74000,
+            code: 'STM9-44KL-8820-WXYZ',
+            image: null,
+            status: 'pending',
+            date: new Date(Date.now() - 1000 * 60 * 14).toLocaleString()
+          }
+        ],
+        ledger: [
+          {
+            id: 'TXN-1001',
+            date: new Date(Date.now() - 1000 * 60 * 60 * 3).toLocaleString(),
+            type: 'Welcome Bonus',
+            details: 'EMZY CARD VAULT Starter Wallet Credit',
+            amount: 25000,
+            direction: 'in',
+            status: 'Completed'
+          }
+        ]
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateAllUI();
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      saveState();
+      showToast('Demo data reset to default values.');
+    }
+
+    // ==================== NAVIGATION & TOAST ====================
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
+      });
+      const activeDesktop = document.getElementById(`nav-${tab}`);
+      if (activeDesktop) {
+        activeDesktop.className = 'nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow flex items-center gap-1.5';
+      }
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.className = 'mnav-btn py-2.5 font-medium text-slate-400 flex items-center justify-center gap-1';
+      });
+      const activeMobile = document.getElementById(`mnav-${tab}`);
+      if (activeMobile) {
+        activeMobile.className = 'mnav-btn py-2.5 font-semibold text-emerald-400 border-b-2 border-emerald-400 flex items-center justify-center gap-1';
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      icon.textContent = isError ? '!' : '✓';
+      icon.className = isError ? 'text-rose-400 font-bold text-lg' : 'text-emerald-400 font-bold text-lg';
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function formatNaira(num) {
+      return '₦' + Math.round(num).toLocaleString('en-NG');
+    }
+
+    // ==================== SELL / RATE CALCULATOR ====================
+    function populateBrandSelect() {
+      const select = document.getElementById('sell-brand');
+      const current = select.value;
+      select.innerHTML = state.rates.map(r => `<option value="${r.id}">${r.icon} ${r.name}</option>`).join('');
+      if (current && state.rates.some(r => r.id === current)) select.value = current;
+    }
+
+    function calculateSellRate() {
+      const brandId = document.getElementById('sell-brand').value || state.rates[0].id;
+      const currency = document.getElementById('sell-currency').value;
+      const cardType = document.getElementById('sell-type').value;
+      const amount = parseFloat(document.getElementById('sell-amount').value) || 0;
+
+      const brand = state.rates.find(r => r.id === brandId) || state.rates[0];
+      const currInfo = CURRENCY_MULTIPLIER[currency];
+      document.getElementById('currency-symbol').textContent = currInfo.symbol;
+
+      // E-codes typically trade ~₦20 lower than physical cards
+      const typeAdjustment = cardType === 'ecode' ? -20 : 0;
+      const effectiveUnitRate = Math.max(100, Math.round((brand.buyRate + typeAdjustment) * currInfo.factor));
+      const totalPayout = amount * effectiveUnitRate;
+
+      document.getElementById('sell-unit-rate').textContent = `${formatNaira(effectiveUnitRate)} / ${currInfo.symbol}1`;
+      document.getElementById('sell-payout-display').textContent = formatNaira(totalPayout);
+
+      return { brand, currency, cardType, amount, effectiveUnitRate, totalPayout };
+    }
+
+    function previewCardImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedImageBase64 = e.target.result;
+        const img = document.getElementById('upload-preview');
+        img.src = uploadedImageBase64;
+        img.classList.remove('hidden');
+        document.getElementById('upload-placeholder').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitTrade(event) {
+      event.preventDefault();
+      const calc = calculateSellRate();
+      const code = document.getElementById('sell-code').value.trim();
+
+      if (calc.amount < 10) {
+        showToast('Minimum card value is 10.', true);
+        return;
+      }
+      if (!code && !uploadedImageBase64) {
+        showToast('Please enter a card code or upload a card photo.', true);
+        return;
+      }
+
+      const tradeId = 'TRD-' + Math.floor(1000 + Math.random() * 9000);
+      const newTrade = {
+        id: tradeId,
+        brandId: calc.brand.id,
+        brandName: calc.brand.name,
+        currency: calc.currency,
+        type: calc.cardType,
+        faceValue: calc.amount,
+        payoutNgn: calc.totalPayout,
+        code: code || 'Image Proof Attached',
+        image: uploadedImageBase64,
+        status: 'pending',
+        date: new Date().toLocaleString()
+      };
+
+      state.trades.unshift(newTrade);
+      state.ledger.unshift({
+        id: tradeId,
+        date: newTrade.date,
+        type: 'Card Sale (Escrow)',
+        details: `${calc.brand.name} (${CURRENCY_MULTIPLIER[calc.currency].symbol}${calc.amount})`,
+        amount: calc.totalPayout,
+        direction: 'in',
+        status: 'Pending Review'
+      });
+
+      // Reset inputs
+      document.getElementById('sell-code').value = '';
+      document.getElementById('sell-file').value = '';
+      uploadedImageBase64 = null;
+      document.getElementById('upload-preview').classList.add('hidden');
+      document.getElementById('upload-placeholder').classList.remove('hidden');
+
+      saveState();
+      showToast(`Trade ${tradeId} submitted! Approve it in the Admin Panel to release funds.`);
+    }
+
+    // ==================== STOREFRONT (BUY GIFT CARDS) ====================
+    function renderStorefront() {
+      const query = (document.getElementById('store-search').value || '').toLowerCase();
+      const grid = document.getElementById('store-grid');
+      const filtered = state.rates.filter(r => r.name.toLowerCase().includes(query));
+
+      grid.innerHTML = filtered.map(card => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-slate-700 transition">
+          <div>
+            <div class="h-28 bg-gradient-to-br ${card.color} p-5 flex items-center justify-between border-b border-slate-800/80">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-white/70">USA Digital Code</span>
+                <h3 class="text-xl font-bold text-white mt-0.5">${card.name}</h3>
+              </div>
+              <span class="text-4xl">${card.icon}</span>
+            </div>
+            <div class="p-5 space-y-4">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Selling Rate:</span>
+                <span class="font-semibold text-emerald-400">${formatNaira(card.sellMarkup)} / $1</span>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">Select Denomination</label>
+                <div class="grid grid-cols-3 gap-2">
+                  ${card.denoms.map((d, idx) => `
+                    <button type="button" onclick="selectDenom('${card.id}', ${d}, this)" class="denom-btn-${card.id} py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${idx === 0 ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600'}" data-val="${d}">
+                      $${d}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-5 pt-0">
+            <button id="buy-btn-${card.id}" onclick="buyDigitalCard('${card.id}')" data-selected="${card.denoms[0]}" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-white font-semibold rounded-xl text-xs transition cursor-pointer">
+              Buy $${card.denoms[0]} Card — ${formatNaira(card.denoms[0] * card.sellMarkup)}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectDenom(cardId, denom, btnEl) {
+      document.querySelectorAll(`.denom-btn-${cardId}`).forEach(b => {
+        b.className = `denom-btn-${cardId} py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600`;
+      });
+      btnEl.className = `denom-btn-${cardId} py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer bg-emerald-500/20 border-emerald-500 text-emerald-300`;
+
+      const card = state.rates.find(r => r.id === cardId);
+      const buyBtn = document.getElementById(`buy-btn-${cardId}`);
+      buyBtn.dataset.selected = denom;
+      buyBtn.textContent = `Buy $${denom} Card — ${formatNaira(denom * card.sellMarkup)}`;
+    }
+
+    function generateRandomVoucher() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      return `${seg()}-${seg()}-${seg()}-${seg()}`;
+    }
+
+    function buyDigitalCard(cardId) {
+      const card = state.rates.find(r => r.id === cardId);
+      const buyBtn = document.getElementById(`buy-btn-${cardId}`);
+      const usdAmount = parseInt(buyBtn.dataset.selected, 10);
+      const costNgn = usdAmount * card.sellMarkup;
+
+      if (state.balance < costNgn) {
+        showToast('Insufficient wallet balance. Sell a card or click "+ Demo Funds".', true);
+        return;
+      }
+
+      state.balance -= costNgn;
+      const voucherCode = generateRandomVoucher();
+      state.ledger.unshift({
+        id: 'BUY-' + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toLocaleString(),
+        type: 'Card Purchase',
+        details: `$${usdAmount} ${card.name} Digital Code`,
+        secretCode: voucherCode,
+        revealed: false,
+        amount: costNgn,
+        direction: 'out',
+        status: 'Delivered'
+      });
+
+      saveState();
+      showToast(`Purchased $${usdAmount} ${card.name}! Check your Wallet to reveal the code.`);
+    }
+
+    // ==================== WALLET & WITHDRAWALS ====================
+    function addDemoFunds() {
+      state.balance += 50000;
+      state.ledger.unshift({
+        id: 'TOP-' + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toLocaleString(),
+        type: 'Demo Deposit',
+        details: 'Simulated Wallet Top-up',
+        amount: 50000,
+        direction: 'in',
+        status: 'Completed'
+      });
+      saveState();
+      showToast('Added ₦50,000 demo funds to your wallet.');
+    }
+
+    function openWithdrawModal() {
+      document.getElementById('withdraw-amount').value = Math.min(state.balance, 10000);
+      document.getElementById('withdraw-modal').classList.remove('hidden');
+    }
+
+    function closeWithdrawModal() {
+      document.getElementById('withdraw-modal').classList.add('hidden');
+    }
+
+    function processWithdrawal(event) {
+      event.preventDefault();
+      const bank = document.getElementById('withdraw-bank').value;
+      const acct = document.getElementById('withdraw-acct').value;
+      const amt = parseFloat(document.getElementById('withdraw-amount').value) || 0;
+
+      if (amt <= 0 || amt > state.balance) {
+        showToast('Invalid withdrawal amount or insufficient balance.', true);
+        return;
+      }
+
+      state.balance -= amt;
+      state.ledger.unshift({
+        id: 'WDR-' + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toLocaleString(),
+        type: 'Bank Withdrawal',
+        details: `${bank} (${acct})`,
+        amount: amt,
+        direction: 'out',
+        status: 'Paid'
+      });
+
+      closeWithdrawModal();
+      saveState();
+      showToast(`${formatNaira(amt)} transferred to ${bank}!`);
+    }
+
+    function toggleRevealCode(index) {
+      state.ledger[index].revealed = !state.ledger[index].revealed;
+      saveState();
+    }
+
+    // ==================== ADMIN ACTIONS ====================
+    function handleAdminTrade(tradeId, action) {
+      const trade = state.trades.find(t => t.id === tradeId);
+      if (!trade || trade.status !== 'pending') return;
+
+      trade.status = action; // 'approved' or 'rejected'
+      const ledgerEntry = state.ledger.find(l => l.id === tradeId);
+
+      if (action === 'approved') {
+        state.balance += trade.payoutNgn;
+        if (ledgerEntry) ledgerEntry.status = 'Credited';
+        showToast(`Approved ${tradeId}! ${formatNaira(trade.payoutNgn)} credited to wallet.`);
+      } else {
+        if (ledgerEntry) ledgerEntry.status = 'Rejected';
+        showToast(`Trade ${tradeId} marked as rejected.`, true);
+      }
+
+      saveState();
+    }
+
+    function updateBrandRate(brandId, newRateVal) {
+      const val = parseInt(newRateVal, 10);
+      if (!val || val < 100) return;
+      const brand = state.rates.find(r => r.id === brandId);
+      if (brand) {
+        brand.buyRate = val;
+        brand.sellMarkup = val + 110;
+        saveState();
+        showToast(`Updated ${brand.name} rate to ₦${val}/$1`);
+      }
+    }
+
+    // ==================== RENDER ALL VIEWS ====================
+    function updateAllUI() {
+      // Balances
+      const pendingTotal = state.trades
+        .filter(t => t.status === 'pending')
+        .reduce((sum, t) => sum + t.payoutNgn, 0);
+
+      document.getElementById('header-balance').textContent = formatNaira(state.balance);
+      document.getElementById('wallet-available').textContent = formatNaira(state.balance);
+      document.getElementById('wallet-pending').textContent = formatNaira(pendingTotal);
+
+      // Pending Badge
+      const pendingCount = state.trades.filter(t => t.status === 'pending').length;
+      ['admin-badge', 'madmin-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = pendingCount;
+        el.classList.toggle('hidden', pendingCount === 0);
+      });
+      document.getElementById('queue-count-label').textContent = `${pendingCount} pending trade(s)`;
+
+      // Live Rates List (Sell Tab)
+      document.getElementById('live-rates-list').innerHTML = state.rates.map(r => `
+        <div class="py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">${r.icon}</span>
+            <span class="font-medium text-slate-200">${r.name}</span>
+          </div>
+          <span class="font-bold text-emerald-400">${formatNaira(r.buyRate)}/$</span>
+        </div>
+      `).join('');
+
+      // Ledger Table (Wallet Tab)
+      document.getElementById('ledger-body').innerHTML = state.ledger.map((item, idx) => {
+        const badgeColor =
+          item.status === 'Pending Review' ? 'bg-amber-500/15 text-amber-400 border-amber-500/30' :
+          item.status === 'Rejected' ? 'bg-rose-500/15 text-rose-400 border-rose-500/30' :
+          'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+
+        const codeSection = item.secretCode ? `
+          <div class="mt-1 flex items-center gap-2">
+            <code class="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-xs font-mono text-emerald-300">
+              ${item.revealed ? item.secretCode : '••••-••••-••••-••••'}
+            </code>
+            <button onclick="toggleRevealCode(${idx})" class="text-[11px] text-emerald-400 hover:underline cursor-pointer">
+              ${item.revealed ? 'Hide' : 'Reveal Code'}
+            </button>
+          </div>
+        ` : '';
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="px-5 py-3.5">
+              <div class="font-mono text-xs text-slate-300">${item.id}</div>
+              <div class="text-[11px] text-slate-500">${item.date}</div>
+            </td>
+            <td class="px-5 py-3.5 font-medium text-slate-200">${item.type}</td>
+            <td class="px-5 py-3.5 text-slate-300">
+              <div>${item.details}</div>
+              ${codeSection}
+            </td>
+            <td class="px-5 py-3.5 font-bold ${item.direction === 'in' ? 'text-emerald-400' : 'text-slate-200'}">
+              ${item.direction === 'in' ? '+' : '-'}${formatNaira(item.amount)}
+            </td>
+            <td class="px-5 py-3.5">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeColor}">${item.status}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Admin Trades Queue
+      const queueContainer = document.getElementById('admin-trades-list');
+      if (state.trades.length === 0) {
+        queueContainer.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No trades submitted yet.</div>`;
+      } else {
+        queueContainer.innerHTML = state.trades.map(t => `
+          <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              ${t.image ? `<img src="${t.image}" class="w-16 h-16 object-cover rounded-xl border border-slate-700 shrink-0" alt="Uploaded card" />` : `
+                <div class="w-16 h-16 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xs text-slate-500 shrink-0">E-Code</div>
+              `}
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold text-emerald-400">${t.id}</span>
+                  <span class="text-xs text-slate-500">• ${t.date}</span>
+                </div>
+                <h4 class="text-base font-bold text-white mt-0.5">${t.brandName} — ${CURRENCY_MULTIPLIER[t.currency].symbol}${t.faceValue} (${t.type.toUpperCase()})</h4>
+                <p class="text-xs text-slate-300 font-mono mt-1 bg-slate-950 inline-block px-2.5 py-1 rounded border border-slate-800">Code: ${t.code}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div class="sm:text-right mr-2">
+                <span class="text-xs text-slate-400 block">Payout Due</span>
+                <span class="text-lg font-extrabold text-white">${formatNaira(t.payoutNgn)}</span>
+              </div>
+              ${t.status === 'pending' ? `
+                <div class="flex items-center gap-2">
+                  <button onclick="handleAdminTrade('${t.id}', 'approved')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                    ✓ Approve & Credit
+                  </button>
+                  <button onclick="handleAdminTrade('${t.id}', 'rejected')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 font-semibold text-xs transition cursor-pointer">
+                    Reject
+                  </button>
+                </div>
+              ` : `
+                <span class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase ${t.status === 'approved' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">
+                  ${t.status}
+                </span>
+              `}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Admin Rate Controls
+      document.getElementById('admin-rates-grid').innerHTML = state.rates.map(r => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-semibold text-sm text-white">${r.icon} ${r.name}</div>
+            <div class="text-[11px] text-slate-400">Store Sell: ${formatNaira(r.sellMarkup)}/$</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-slate-400">₦</span>
+            <input type="number" value="${r.buyRate}" onchange="updateBrandRate('${r.id}', this.value)" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-bold text-emerald-400 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+      `).join('');
+
+      populateBrandSelect();
+      calculateSellRate();
+      renderStorefront();
+    }
+
+    // Boot App
+    updateAllUI();
+  </script>
+</body>
+</html>
