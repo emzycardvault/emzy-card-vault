@@ -1015,7 +1015,7 @@
     function openAdminFromHash() {
       if (window.location.hash.toLowerCase() === "#admin") {
         const entered = prompt("Enter Admin Passkey:");
-        if (entered !== ADMIN_PASSKEY) {
+        if (entered.trim() !== ADMIN_PASSKEY) {
           alert("Unauthorized");
           window.location.hash = "";
           return;
