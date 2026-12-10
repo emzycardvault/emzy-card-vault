@@ -97,6 +97,65 @@
   </div>
 
   <!-- Main Content Area -->
+  <div id="auth-gate" class="max-w-md mx-auto my-10 p-6 rounded-xl bg-slate-900 text-white border border-slate-700">
+  <div class="flex gap-2 mb-5">
+    <button id="tab-login" type="button"
+      class="flex-1 py-2 rounded bg-emerald-500 text-slate-950 font-semibold">
+      Login
+    </button>
+    <button id="tab-register" type="button"
+      class="flex-1 py-2 rounded bg-slate-800 text-slate-300 font-semibold">
+      Register
+    </button>
+  </div>
+
+  <p id="auth-error" class="hidden mb-4 text-sm text-rose-400"></p>
+
+  <!-- LOGIN FORM -->
+  <form id="login-form" class="space-y-4">
+    <h2 class="text-xl font-bold">Welcome Back</h2>
+    <div>
+      <label class="block text-sm mb-1" for="login-contact">WhatsApp Number or Email</label>
+      <input id="login-contact" type="text" required placeholder="Enter registered contact"
+        class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-600 text-white" />
+    </div>
+    <div>
+      <label class="block text-sm mb-1" for="login-pass">Password / PIN</label>
+      <input id="login-pass" type="password" required placeholder="Enter your password or PIN"
+        class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-600 text-white" />
+    </div>
+    <button type="submit"
+      class="w-full py-2.5 px-4 rounded bg-emerald-500 hover:bg-emerald-600 font-semibold text-slate-950">
+      Log In
+    </button>
+  </form>
+
+  <!-- REGISTER FORM -->
+  <form id="register-form" class="space-y-4 hidden">
+    <h2 class="text-xl font-bold">Create Customer Account</h2>
+    <div>
+      <label class="block text-sm mb-1" for="reg-name">Full Name</label>
+      <input id="reg-name" type="text" required placeholder="Enter your full name"
+        class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-600 text-white" />
+    </div>
+    <div>
+      <label class="block text-sm mb-1" for="reg-contact">WhatsApp Number or Email</label>
+      <input id="reg-contact" type="text" required placeholder="e.g. 0811... or you@email.com"
+        class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-600 text-white" />
+    </div>
+    <div>
+      <label class="block text-sm mb-1" for="reg-pass">Create Password / PIN</label>
+      <input id="reg-pass" type="password" required minlength="4" placeholder="At least 4 characters"
+        class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-600 text-white" />
+    </div>
+    <button type="submit"
+      class="w-full py-2.5 px-4 rounded bg-emerald-500 hover:bg-emerald-600 font-semibold text-slate-950">
+      Register & Continue
+    </button>
+  </form>
+</div>
+<div id="app-content" class="hidden">
+
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
     <!-- ==================== TAB 1: SELL / TRADE GIFT CARDS ==================== -->
@@ -338,6 +397,7 @@
     </section>
 
   </main>
+  </div>
 
   <!-- Bank Withdrawal Modal -->
   <div id="withdraw-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -895,5 +955,145 @@
     // Boot App
     updateAllUI();
   </script>
+  <script>
+  (function () {
+    const USERS_KEY = "emzy_users_v1";
+    const SESSION_KEY = "emzy_active_session_v1";
+    const ADMIN_PASSKEY = "EmzyVault2026#Admin";
+
+    const gate = document.getElementById("auth-gate");
+    const appContent = document.getElementById("app-content");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const authError = document.getElementById("auth-error");
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function showError(message) {
+      if (!authError) return;
+      authError.textContent = message;
+      authError.classList.remove("hidden");
+    }
+
+    function clearError() {
+      if (!authError) return;
+      authError.textContent = "";
+      authError.classList.add("hidden");
+    }
+
+    function showMode(mode) {
+      clearError();
+      const isLogin = mode === "login";
+      loginForm.classList.toggle("hidden", !isLogin);
+      registerForm.classList.toggle("hidden", isLogin);
+
+      tabLogin.className = isLogin
+        ? "flex-1 py-2 rounded bg-emerald-500 text-slate-950 font-semibold"
+        : "flex-1 py-2 rounded bg-slate-800 text-slate-300 font-semibold";
+      tabRegister.className = !isLogin
+        ? "flex-1 py-2 rounded bg-emerald-500 text-slate-950 font-semibold"
+        : "flex-1 py-2 rounded bg-slate-800 text-slate-300 font-semibold";
+    }
+
+    function unlockApp() {
+      if (gate) gate.classList.add("hidden");
+      if (appContent) appContent.classList.remove("hidden");
+    }
+
+    function openAdminFromHash() {
+      if (window.location.hash.toLowerCase() === "#admin") {
+        const entered = prompt("Enter Admin Passkey:");
+        if (entered !== ADMIN_PASSKEY) {
+          alert("Unauthorized");
+          window.location.hash = "";
+          return;
+        }
+
+        const navAdmin = document.getElementById("nav-admin");
+        const mnavAdmin = document.getElementById("mnav-admin");
+
+        unlockApp();
+        if (navAdmin) navAdmin.classList.remove("hidden");
+        if (mnavAdmin) mnavAdmin.classList.remove("hidden");
+
+        if (typeof switchTab === "function") {
+          switchTab("admin");
+        }
+      }
+    }
+
+    tabLogin.addEventListener("click", () => showMode("login"));
+    tabRegister.addEventListener("click", () => showMode("register"));
+
+    const activeSession = localStorage.getItem(SESSION_KEY);
+    if (activeSession) {
+      unlockApp();
+    } else {
+      const users = getUsers();
+      showMode(users.length > 0 ? "login" : "register");
+    }
+
+    registerForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearError();
+
+      const name = document.getElementById("reg-name").value.trim();
+      const contact = document.getElementById("reg-contact").value.trim().toLowerCase();
+      const pass = document.getElementById("reg-pass").value;
+
+      if (!name || !contact || !pass) return;
+
+      const users = getUsers();
+      const exists = users.some((u) => u.contact === contact);
+      if (exists) {
+        showError("This WhatsApp number or email is already registered. Switch to Login.");
+        return;
+      }
+
+      users.push({ name, contact, pass });
+      saveUsers(users);
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ name, contact }));
+      unlockApp();
+    });
+
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearError();
+
+      const contact = document.getElementById("login-contact").value.trim().toLowerCase();
+      const pass = document.getElementById("login-pass").value;
+
+      const users = getUsers();
+      const matchedUser = users.find((u) => u.contact === contact && u.pass === pass);
+
+      if (!matchedUser) {
+        showError("Invalid contact or password/PIN. Register first if you are new.");
+        return;
+      }
+
+      localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({ name: matchedUser.name, contact: matchedUser.contact })
+      );
+      unlockApp();
+    });
+
+    window.addEventListener("hashchange", openAdminFromHash);
+    openAdminFromHash();
+  })();
+</script>
+
 </body>
 </html>
