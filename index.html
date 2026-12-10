@@ -1094,6 +1094,131 @@
     openAdminFromHash();
   })();
 </script>
+  <script>
+  (function () {
+    // 1. Remove 50k demo balance and "Demo" labels
+    function cleanDemoState() {
+      // Reset any localStorage keys that hold a 50000 demo balance
+      Object.keys(localStorage).forEach(function (key) {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+
+        if (raw.trim() === "50000") {
+          localStorage.setItem(key, "0");
+          return;
+        }
+
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            let changed = false;
+            ["balance", "demoBalance", "walletBalance", "ngnBalance"].forEach(function (field) {
+              if (parsed[field] === 50000) {
+                parsed[field] = 0;
+                changed = true;
+              }
+            });
+            if (changed) {
+              localStorage.setItem(key, JSON.stringify(parsed));
+            }
+          }
+        } catch (e) {
+          // Not JSON; leave untouched
+        }
+      });
+
+      // Replace visible "Demo" balance text or 50,000 / 50k placeholder text
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const text = node.nodeValue;
+        if (!text) continue;
+
+        const cleaned = text
+          .replace(/\bDemo\s*(Balance|Wallet)?\b/gi, function (_, suffix) {
+            return suffix ? "Wallet Balance" : "";
+          })
+          .replace(/(₦\s*)?50,000(\.00)?/g, "$10")
+          .replace(/\b50k\b/gi, "0");
+
+        if (cleaned !== text) {
+          node.nodeValue = cleaned.trim() ? cleaned : "";
+        }
+      }
+    }
+
+    // 2. 18 Popular Gift Cards + "Other / Custom Card"
+    const GIFT_CARDS = [
+      { name: "Apple / iTunes", category: "Digital & App Stores" },
+      { name: "Google Play", category: "Digital & App Stores" },
+      { name: "Steam Wallet", category: "Gaming & Entertainment" },
+      { name: "Razer Gold", category: "Gaming & Entertainment" },
+      { name: "PlayStation", category: "Gaming & Entertainment" },
+      { name: "Xbox", category: "Gaming & Entertainment" },
+      { name: "Roblox", category: "Gaming & Entertainment" },
+      { name: "G2A", category: "Gaming & Entertainment" },
+      { name: "Amazon", category: "Shopping & Retail" },
+      { name: "Walmart", category: "Shopping & Retail" },
+      { name: "eBay", category: "Shopping & Retail" },
+      { name: "Target", category: "Shopping & Retail" },
+      { name: "Sephora", category: "Fashion, Beauty & Sportswear" },
+      { name: "Nordstrom", category: "Fashion, Beauty & Sportswear" },
+      { name: "Nike", category: "Fashion, Beauty & Sportswear" },
+      { name: "Foot Locker", category: "Fashion, Beauty & Sportswear" },
+      { name: "Vanilla", category: "Prepaid & Payment Cards" },
+      { name: "American Express (AMEX)", category: "Prepaid & Payment Cards" },
+      { name: "Other / Custom Card", category: "Unlisted Cards" }
+    ];
+
+    function populateCardCatalog() {
+      // Populate any <select> element whose id or name mentions card, brand, or gift
+      const selects = document.querySelectorAll("select");
+      selects.forEach(function (select) {
+        const idAndName = ((select.id || "") + " " + (select.name || "")).toLowerCase();
+        if (!/(card|brand|gift)/.test(idAndName)) return;
+
+        const currentValue = select.value;
+        select.innerHTML = "";
+
+        GIFT_CARDS.forEach(function (card) {
+          const opt = document.createElement("option");
+          opt.value = card.name;
+          opt.textContent = card.name;
+          select.appendChild(opt);
+        });
+
+        if (currentValue && GIFT_CARDS.some(function (c) { return c.name === currentValue; })) {
+          select.value = currentValue;
+        }
+      });
+
+      // If you add <div id="gift-card-catalog"></div> anywhere in HTML, render the 19 items cleanly
+      const catalogContainer = document.getElementById("gift-card-catalog");
+      if (catalogContainer) {
+        catalogContainer.innerHTML = GIFT_CARDS.map(function (card) {
+          return (
+            '<div class="p-3 rounded bg-slate-900 border border-slate-800">' +
+              '<div class="font-semibold text-sm text-white">' + card.name + "</div>" +
+              '<div class="text-xs text-slate-400">' + card.category + "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+    }
+
+    function runCleanupAndCatalog() {
+      cleanDemoState();
+      populateCardCatalog();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runCleanupAndCatalog);
+    } else {
+      runCleanupAndCatalog();
+    }
+  })();
+</script>
+
 
 </body>
 </html>
